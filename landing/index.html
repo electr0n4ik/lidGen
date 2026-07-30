@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аудит потерь лидов — сколько заявок вы теряете и не знаете об этом</title>
+<meta name="description" content="Бесплатный аудит за 3 дня: покажем, сколько лидов вы теряете при падении CRM, дублируете и сливаете. Middleware лидген→Битрикс24 с буфером и анти-дублем.">
+<style>
+:root{--bg:#0c1524;--card:#12203a;--ink:#eaf1fb;--mut:#9cb0cd;--acc:#4d9fff;--ok:#3ddc97;--warn:#ffb454;--danger:#ff6b6b;--line:#1d3054}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:60px 0 36px;text-align:center}
+.badge{display:inline-block;background:rgba(77,159,255,.12);color:var(--acc);border:1px solid rgba(77,159,255,.35);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:20px}
+h1{font-size:clamp(26px,4.6vw,42px);font-weight:800;line-height:1.15;letter-spacing:-.5px}
+h1 .a{color:var(--danger)}
+.sub{font-size:clamp(15px,2.2vw,19px);color:var(--mut);margin-top:16px;max-width:660px;margin-left:auto;margin-right:auto}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:17px;padding:15px 32px;border-radius:13px;text-decoration:none;transition:transform .08s,background .2s}
+.btn:hover{background:#3d8ff0;transform:translateY(-1px)}
+.btn.ok{background:var(--ok);color:#06251a}
+.btn.ok:hover{filter:brightness(1.08)}
+.hero-cta{margin-top:28px}
+section{padding:38px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+h2{font-size:clamp(21px,3.2vw,29px);font-weight:800;letter-spacing:-.3px;margin-bottom:6px}
+.lead{color:var(--mut);margin-bottom:22px;font-size:16px}
+.grid{display:grid;gap:16px}
+.c3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tile .ic{font-size:22px;margin-bottom:8px}
+.tile .num{font-size:24px;font-weight:800;color:var(--acc)}
+.tile b{display:block;font-size:15px;margin-bottom:4px}
+.tile span{color:var(--mut);font-size:13.5px}
+ul.tick{list-style:none}
+ul.tick li{padding:7px 0 7px 28px;position:relative}
+ul.tick li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+ul.cross{list-style:none}
+ul.cross li{padding:7px 0 7px 28px;position:relative;color:var(--mut)}
+ul.cross li::before{content:"✗";position:absolute;left:0;color:var(--danger);font-weight:800}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:none}
+.step .n{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(77,159,255,.15);color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center}
+.step b{display:block}
+.step span{color:var(--mut);font-size:14px}
+.form{margin-top:24px;display:flex;flex-direction:column;gap:12px;max-width:460px;margin-left:auto;margin-right:auto}
+.form input{background:#0e182c;border:1px solid var(--line);color:var(--ink);padding:14px 16px;border-radius:12px;font-size:16px;outline:none}
+.form input:focus{border-color:var(--acc)}
+.form button{background:var(--ok);color:#06251a;border:none;font-weight:800;font-size:17px;padding:15px;border-radius:12px;cursor:pointer}
+.form button:hover{filter:brightness(1.08)}
+.small{color:var(--mut);font-size:12.5px;text-align:center;margin-top:12px}
+.vs{width:100%;border-collapse:collapse;font-size:14.5px}
+.vs th,.vs td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line)}
+.vs th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.vs .us{background:rgba(61,220,151,.08)}
+.vs .us td{color:var(--ok);font-weight:700}
+.note{color:var(--mut);font-size:13px;margin-top:14px;text-align:center}
+footer{padding:28px 0 44px;text-align:center;color:var(--mut);font-size:13px}
+.okmsg{display:none;text-align:center;padding:24px}
+.okmsg .big{font-size:40px}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <span class="badge">Бесплатный аудит · 3 дня</span>
+  <h1>Сколько лидов вы теряете — <span class="a">и не знаете об этом</span></h1>
+  <p class="sub">CRM упала — заявка потеряна. Менеджер позвонил дважды — дубль. Лидген слил базу — вы не видели. За 3 дня покажем ваши реальные потери в рублях. Бесплатно, без обязательств.</p>
+  <div class="hero-cta"><a class="btn ok" href="#audit">Получить аудит бесплатно</a></div>
+</header>
+
+<section class="wrap">
+  <div class="grid c3">
+    <div class="tile"><div class="ic">📉</div><div class="num">10–30%</div><b>лидов теряется</b><span>при падениях CRM, сбоях форм и ретраях источников — невидимо для отчётов</span></div>
+    <div class="tile"><div class="ic">🔁</div><div class="num">15–40%</div><b>дублей в воронке</b><span>менеджеры звонят по одному лиду дважды, двойные продажи, сорванные сделки</span></div>
+    <div class="tile"><div class="ic">🕳️</div><div class="num">?</div><b>слив базы</b><span>лидген выкачивает вашу базу заявок к конкуренту — а вы не логируете его действия</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Три скрытые дыры в вашей воронке</h2>
+  <p class="lead">Каждая — измеряется в рублях. Аудит покажет ваши цифры.</p>
+  <div class="grid c3">
+    <div class="tile"><b>1. Потерянные лиды</b><span>CRM упала или отдала 503 — заявка с формы/Tilda/коллтрекинга не доехала. У источника нет буфера — лид просто исчез. Вы платите за лид, который никогда не увидите.</span></div>
+    <div class="tile"><b>2. Дубли на входе</b><span>Один человек зашёл с двух источников — два лида в CRM. Менеджер звонит дважды, клиент раздражён, сделка сорвана. Нативный контроль Б24 чистит дубли раз в день ПОСЛЕ создания — уже поздно.</span></div>
+    <div class="tile"><b>3. Слив базы лидгеном</b><span>Подрядчик, который приводит вам лидов, имеет доступ к вашей CRM. Он может выкачать всю базу к конкуренту. Битрикс24 не логирует действия внешних источников — вы слепы.</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Что делает аудит (3 дня, бесплатно)</h2>
+  <p class="lead">Подключаем прослойку к вашим источникам и CRM — и считаем потери</p>
+  <div class="card steps">
+    <div class="step"><div class="n">1</div><div><b>Подключаем источники</b><span>Tilda, формы сайта, коллтрекинг, Авито, Директ, VK — через нашу прослойку (5 минут на источник, без остановки работы)</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>Считаем потери 3 дня</b><span>сколько заявок не доехало до CRM, сколько дублей отсекли, какие источники дают мусор</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Отчёт в рублях</b><span>показываем: потерянных лидов × цена лида, дублей × стоимость обработки, оценка слива. С цифрами, не «у вас всё плохо»</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Решение за вами</b><span>понравилось — оставляете прослойку (она и есть защита). Нет — отключаем, отчёт остаётся у вас</span></div></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Почему это не «ещё один коннектор»</h2>
+  <p class="lead">Готовые интеграции не решают ни одной из трёх дыр</p>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="vs">
+      <tr><th>Решение</th><th>Буфер при падении CRM</th><th>Анти-дубль на входе</th><th>Аудит лидгенов</th></tr>
+      <tr><td>Albato / ApiX-Drive</td><td>❌</td><td>❌</td><td>❌</td></tr>
+      <tr><td>Битрикс24 (нативно)</td><td>❌</td><td>частично, после создания</td><td>❌</td></tr>
+      <tr class="us"><td>lidGen</td><td>✅ очередь + retry</td><td>✅ до создания лида</td><td>✅ полный лог</td></tr>
+    </table>
+  </div>
+  <p class="note">Буфер — это главное: у Tilda всего 2 ретрая и 5 секунд, у самописных форм буфера нет вообще, а Б24 регулярно отдаёт 503 под нагрузкой.</p>
+</section>
+
+<section class="wrap" id="audit">
+  <div class="card" style="text-align:center;padding:40px 28px">
+    <span class="badge">Бесплатно · без обязательств</span>
+    <h2 style="margin-top:10px">Получите аудит потерь лидов</h2>
+    <p class="lead">Оставьте контакты — напишем в течение рабочего дня, зададим пару вопросов про вашу воронку и подключим аудит за 3 дня.</p>
+    <form class="form" id="auditform" method="POST" action="#" onsubmit="return submitAudit(event)">
+      <input type="text" name="company" placeholder="Компания / сфера (стоматология, окна, ремонт…)" required>
+      <input type="text" name="contact" placeholder="Telegram (@ник) или телефон" required>
+      <input type="text" name="sources" placeholder="Источники лидов (Tilda, Авито, Директ, коллтрекинг…)">
+      <button type="submit">Получить аудит бесплатно</button>
+    </form>
+    <div class="okmsg" id="okmsg">
+      <div class="big">🎯</div>
+      <h2>Заявка принята!</h2>
+      <p class="lead">Напишем в течение рабочего дня.</p>
+    </div>
+    <p class="small">Нажимая, вы соглашаетесь на один звонок/сообщение по аудиту. Никакого спама. CRM не трогаем до вашего разрешения — аудит read-only к данным.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Вопросы</h2>
+  <p class="lead">Честно</p>
+  <div class="card">
+    <ul class="tick">
+      <li><b>Это безопасно для моей CRM?</b> Да. Аудит только читает/принимает лиды, ничего не меняет и не удаляет. Доступ — через отдельный вебхук с правами только на CRM, отозвать = удалить за 30 секунд.</li>
+      <li><b>Почему бесплатно?</b> Аудит — способ показать ценность на ваших цифрах. Если потерь нет — честно скажем, и вы ничего не должны.</li>
+      <li><b>Сколько стоит прослойка потом?</b> Зависит от числа источников и объёма. Обычно дешевле, чем вы теряете на 10–20 потерянных лидах в месяц. Назовём цену после аудита — когда будут ваши цифры.</li>
+      <li><b>У меня не Битрикс24, а другая CRM?</b> Пишите — обсудим. Принцип (буфер, анти-дубль, аудит) тот же, адаптер под вашу CRM сделаем.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="wrap">
+  lidGen · аудит потерь лидов · middleware лидген → Битрикс24
+</footer>
+
+<script>
+function utm(){var p=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){if(p.get(k))o[k]=p.get(k)});return o;}
+function submitAudit(e){
+  e.preventDefault();
+  var f=e.target;
+  var payload={company:f.company.value,contact:f.contact.value,sources:f.sources.value,utm:utm(),ts:new Date().toISOString()};
+  try{var w=JSON.parse(localStorage.getItem('audit')||'[]');w.push(payload);localStorage.setItem('audit',JSON.stringify(w));}catch(_){}
+  if(window.AUDIT_ENDPOINT){fetch(window.AUDIT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});}
+  f.style.display='none';
+  document.getElementById('okmsg').style.display='block';
+  return false;
+}
+</script>
+</body>
+</html>
