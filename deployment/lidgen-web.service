@@ -1,0 +1,29 @@
+[Unit]
+Description=lidGen — приёмник лидов (webhook /ingress)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=lidgen
+Group=lidgen
+WorkingDirectory=/opt/lidgen
+Environment=PYTHONPATH=/opt/lidgen/src
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=LANG=C.UTF-8
+EnvironmentFile=/etc/lidgen/.env
+ExecStart=/usr/bin/python3 -m lidgen server
+Restart=always
+RestartSec=3
+MemoryMax=192M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/lidgen
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
